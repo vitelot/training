@@ -21,7 +21,7 @@ function main()
     df = CSV.File("data.csv") |> DataFrame
     dropmissing!(df, [:duetime, :realtime])
 
-    dayList = unique(sort(df.day))
+    dayList = unique(df.day)
 
     for day in dayList
 
