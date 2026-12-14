@@ -14,7 +14,7 @@ end
 
 """
  function that calculates the status of the simulation as a string of blocks
- and their occupancies in terms of train id;
+ and their occupancies in terms of train id, superblocks included;
  has also a hashing function to try to speed up
 """
 function netStatus(RN::Network; hashing::Bool=false)
@@ -33,6 +33,13 @@ function netStatus(RN::Network; hashing::Bool=false)
         nt = sum([length(x) for x in values(station.train)]); # save into status if not empty
         if nt>0
             status *= "$(station.id):: $(station.train)\n\n";
+        end
+    end
+    status *= "###############################\n\n";
+    # blocks and stations in a superblock keep their occupancy in the superblock only
+    for sblock in values(RN.superblocks)
+        if sblock.id > 0 && !sblock.isempty
+            status *= "superblock $(sblock.id):: $(sblock.trainid)\n\n";
         end
     end
 

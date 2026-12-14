@@ -65,3 +65,15 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 
 - Julia 1.13.5 re-resolved the (git-ignored) `environment/Manifest.toml` (CSV 1.3.0, DataFrames 1.8.3, manifest format 2.1). CI test (total delay 560), `running/r` single run and `--multi_simulation -j` (2 runs, delay 220 each) all work with 1.13. The old 1.10 manifest was overwritten; the CI (Julia 1.10.5) resolves its own with `Pkg.instantiate()`.
 - The symlinks in `running/simdata/*.csv` (to `utilities/create_timetable/`) were committed with absolute paths into the removed `restyling` folder; Vito had already repointed them to `main`. They are now relative (`../../utilities/create_timetable/...`) so they work in any clone; `trains.csv` link added.
+
+### netStatus includes superblocks
+
+**Asked:** fix `netStatus` to include superblocks.
+
+**Done:** `netStatus` (`simulation/functions.jl`) now appends one line per occupied superblock (`id > 0`): its id and the train holding it. Before, trains inside superblocks were invisible to the stuck check in `simulation()`.
+
+**Tests (Julia 1.13.5):** ad hoc test of `netStatus` (7 checks: an occupied superblock and a change of train change the status, `resetDynblock` and a clean run bring it back to the empty one); CI test 560; single run 0; `--multi_simulation -j` 220 + 220; the superblock-reset regression still behaves as before.
+
+**Limit:** the status records which train holds a superblock, not which of its blocks the train is on. A train that stays inside the same superblock across two consecutive stuck checks (3000 simulated seconds apart), with nothing else changing, still looks stuck. Same granularity as a train sitting in one normal block.
+
+**Files changed:** `simulation/functions.jl`, `LOGBOOK.md`.
