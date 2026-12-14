@@ -1,5 +1,7 @@
 # Railway Macroscopic Simulation
 
+> **Maintenance status:** this project is essentially no longer maintained. Version 1.0.0 is the last planned release: the code is provided as is, and issues and pull requests may remain unanswered.
+
 ## Overview
 
 This project implements a macroscopic simulation of railway system operations, providing a high-level approach to modeling train movements and network dynamics. Unlike point-by-point tracking, our simulation uses a queuing system model to analyze railway network performance.

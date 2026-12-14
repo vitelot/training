@@ -122,3 +122,11 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 - The steps were run by hand on a fresh clone with Julia 1.13.5 and pass. Not yet pushed, so not yet verified on GitHub.
 
 **Files changed:** `.github/workflows/simulation_test.yml`, `LOGBOOK.md`.
+
+### Project closed
+
+- **Decision:** Vito decided that the project will essentially no longer be maintained. A maintenance-status note was added at the top of `README.md`.
+- Everything pushed to `origin/main`, including the `print_infra` / `--catch_conflict` fix and the new CI workflow.
+- Left as is: the README installation line says `julia --project=.` while the environment is in `environment/`; the stuck check cannot see movement inside one superblock; the `KeyError` branch of `catch_conflict` was not tested.
+
+**Files changed:** `README.md`, `LOGBOOK.md`.
