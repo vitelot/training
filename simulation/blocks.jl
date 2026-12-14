@@ -248,19 +248,19 @@ function print_infra(RN::Network, out_block_file_name::String, out_station_file_
 
             (op1, op2, line) = split(blockName, "-");
             
-            blk = string(op1,"-",op2);
+            nakedName = string(op1,"-",op2); # block name without line
             dir = blk.direction;
-            length = blk.length;
+            len = blk.length;
             ntracks = blk.tracks;
             sblock = blk.sblock.id;
 
-            println(OUT, "$blk,$line,$length,$dir,$ntracks,$sblock");
+            println(OUT, "$nakedName,$line,$len,$dir,$ntracks,$sblock");
 
         end
     end
 
     open(out_station_file_name, "w") do OUT
-        println(OUT, "id,ntracks,nsidings");
+        println(OUT, "id,ntracks,nsidings,superblock");
         for stationName in sort(collect(keys(RN.stations)))
 
             s = RN.stations[stationName];
@@ -270,7 +270,7 @@ function print_infra(RN::Network, out_block_file_name::String, out_station_file_
 
             ntracks = sum(values(s.platforms));
             nsidings = s.sidings;
-            println(OUT, "$stationName,$ntracks,$nsidings");
+            println(OUT, "$stationName,$ntracks,$nsidings,$(s.sblock.id)");
         end
     end
 end
@@ -319,9 +319,12 @@ Detect and resolve conflicts arising from insufficient block capacity in the rai
 The `catch_conflict` function runs the `one_sim(RN, FL)` simulation to identify blocks where conflicts occur, such as multiple trains occupying the same block. If a conflict arises:
 - A `KeyError` is triggered, indicating a missing or insufficiently defined block.
 - If the block is identified as a station, the user is warned to update the station data in `../configuration/data/extra-stations.csv`.
-- For generic blocks, a warning prompts the user to update the block definitions in `../simulation/data/blocks.csv` to increase track capacity or define missing blocks.
+- For generic blocks, a warning prompts the user to add the missing block to the block file.
+- If a train finds a block or a station full, a track (or a platform in the train's direction) is added to it and the simulation restarts.
 
-The function continues running the simulation iteratively until no more conflicts are detected, allowing the railway network to adapt dynamically by updating block capacities as needed.
+Blocks and stations belonging to a superblock are single-track by construction: there trains wait as in a normal simulation and no track is added.
+
+The function continues running the simulation iteratively until no more conflicts are detected. The resulting infrastructure is saved in the output folder as `blocks_catch.csv` and `stations_catch.csv`.
 """
 function catch_conflict(RN::Network, FL::Fleet,parsed_args)
 
@@ -355,10 +358,7 @@ function catch_conflict(RN::Network, FL::Fleet,parsed_args)
                 @warn "\tExiting.";
                 exit(1);
 
-            else # if the error comes from try&catch:
-
-                # b::Block;
-                # s::Station;
+            elseif isa(err, exception_blockConflict) # if the error comes from try&catch:
 
                 train = (err.trainid)
                 blockName = err.block
@@ -378,20 +378,23 @@ function catch_conflict(RN::Network, FL::Fleet,parsed_args)
 
                 resetSimulation(FL);
                 resetDynblock(RN);
+
+            else # any other error is a real one
+                rethrow();
             end
         end
     end
 
-    #insert here function for saving the blocks list
-    if occursin("-", timetable_file)
-        _,date=split(timetable_file,"-")
-        out_block_file_name="../simulation/data/blocks_catch-$date.csv"
-        out_station_file_name="../simulation/data/stations_catch-$date.csv"
-    else
-        out_block_file_name = "../simulation/data/blocks_catch.csv";
-        out_station_file_name = "../simulation/data/stations_catch.csv";
-    end
+    # save the enlarged infrastructure in the output folder;
+    # a timetable named e.g. timetable-2019.csv gives blocks_catch-2019.csv
+    output_path = Opt["output_path"];
+    m = match(r"^[^-]*-(.+)\.[^.]*$", basename(timetable_file));
+    suffix = isnothing(m) ? "" : "-$(m.captures[1])";
+    out_block_file_name   = joinpath(output_path, "blocks_catch$suffix.csv");
+    out_station_file_name = joinpath(output_path, "stations_catch$suffix.csv");
+
     print_infra(RN, out_block_file_name, out_station_file_name);
+    @info "\tThe infrastructure with the added tracks is saved in \"$out_block_file_name\" and \"$out_station_file_name\"";
     
 end
 

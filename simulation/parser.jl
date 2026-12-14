@@ -43,7 +43,7 @@ function parse_commandline()
             action = :store_true
 
         "--catch_conflict"
-            help = "a flag for running routines for checking the structure of the railway. It is currently disabled."
+            help = "Whenever a train finds a block or a station full, one track is added to it and the simulation restarts, until no train has to wait. The resulting infrastructure is saved in the output folder as blocks_catch.csv and stations_catch.csv. Single-track superblocks are left untouched."
             action = :store_true
 
         "--inject_delays", "-j"

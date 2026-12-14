@@ -85,3 +85,25 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 ### Tag v1.0.0
 
 - Vito asked to tag the release: annotated tag `v1.0.0` on `main`, pushed to `origin` together with `main`. First tag of the repository.
+
+### print_infra and --catch_conflict
+
+**Asked:** fix `print_infra` and the catch-conflict flag.
+
+**Done:**
+- `print_infra` (`simulation/blocks.jl`): the `Block` variable was overwritten by a String before its fields were read; fixed. The station file now also has the `superblock` column, so both output files can be read back with `-b` and `-s`.
+- `--catch_conflict` re-enabled in `main.jl` (it only printed a warning and ran nothing). Changes to make it safe:
+  - blocks and stations in a superblock no longer raise the conflict exception (`simulation.jl`): they are single-track by construction, adding tracks changes nothing and the loop would never end. There trains wait as in a normal run.
+  - errors other than `KeyError` and `exception_blockConflict` are rethrown instead of being treated as conflicts.
+  - output goes to the output folder (`blocks_catch.csv`, `stations_catch.csv`, with the date suffix if the timetable is named `xxx-<date>.csv`) instead of the old `../simulation/data/`.
+- Help text updated in `parser.jl`; `running/rhelp.txt` regenerated.
+
+**Decision:** "fix the flag" was read as re-enabling the procedure, since `print_infra` is used only by it. Vito to confirm.
+
+**Tests (Julia 1.13.5):**
+- CI data with `--catch_conflict`: 2 tracks added (NB-MD-10501, MD-MI-10501), total delay from 560 to 0; a normal run on the saved `blocks_catch.csv`/`stations_catch.csv` gives delay 0.
+- Default data with line 10201 turned into one superblock: 84 waits and delay 840 both with and without `--catch_conflict`, no track added, run ends.
+- Default data with `-j --catch_conflict`: no conflict, infrastructure unchanged.
+- CI test 560, single run 0, `--multi_simulation -j` 220 + 220 unchanged.
+
+**Files changed:** `simulation/blocks.jl`, `simulation/simulation.jl`, `simulation/main.jl`, `simulation/parser.jl`, `running/rhelp.txt`, `LOGBOOK.md`.

@@ -24,9 +24,13 @@ optional arguments:
   --speed_test          perform a speed test on the simulation core
                         using the @time macro -- disable all outputs
   --multi_simulation    a flag for running multiple simulations
-  --catch_conflict      a flag for running routines for checking the
-                        structure of the railway. It is currently
-                        disabled.
+  --catch_conflict      Whenever a train finds a block or a station
+                        full, one track is added to it and the
+                        simulation restarts, until no train has to
+                        wait. The resulting infrastructure is saved in
+                        the output folder as blocks_catch.csv and
+                        stations_catch.csv. Single-track superblocks
+                        are left untouched.
   -j, --inject_delays   The program searches for delays to inject in
                         the simulation. The corresponding files with
                         the lists of trains to delay must be placed in

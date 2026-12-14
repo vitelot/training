@@ -241,7 +241,8 @@ function simulation(RN::Network, FL::Fleet, sim_id::Int=0)::Bool
                         #     exit(1);
                         # end
                         # raise an error if the block is too small and we are looking to enlarge it
-                        if catch_conflicts
+                        # superblocks are single-track by construction: adding tracks cannot solve the conflict, so we wait
+                        if catch_conflicts && nextBlock.sblock.id <= 0
                             throw(exception_blockConflict(trainid,nextBlockid,direction))
                         end
 
