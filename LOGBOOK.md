@@ -155,3 +155,21 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 **Consequence:** every commit id from December 2021 on has changed. All commit ids quoted earlier in this logbook, in the comment of issue #8 and in old pull requests refer to the old history (still readable in the backup copy). Existing clones must be cloned again.
 
 **Files changed:** `LOGBOOK.md` (plus the rewritten history).
+
+### History rewritten again: top-level data/ removed
+
+**Asked:** Vito suspected an old commit of his own with real (PAD) data and wanted it out.
+
+**Found:** no file named PAD, but real data of one day of operations (2019-02-04) under the top-level `data/` folder in commits of 2021: `data/04.02.19-noS.csv` (plain timetable, 9601 rows, 394 kB, added and deleted on 2021-08-03) and `data/data.zip` (password-protected zip with the filtered day, timetables, blocks and stations; four versions from 2021-08-05 to 2021-12-13, deleted on 2022-04-14), plus small extracts, a PDF on the data structure and toy/delay files.
+
+**Decision:** Vito decided to remove the whole top-level `data/` folder from the history.
+
+**Done:**
+- `git filter-branch --index-filter 'git rm -r --cached --ignore-unmatch -q data' --prune-empty --tag-name-filter cat -- main --tags`. Commits that only touched `data/` became empty and were dropped (641 -> 635 commits before this entry).
+- Checks: tree of the new `main` identical to the old one; no path under top-level `data/` left in the history. The local, git-ignored `data/` folder on disk was not touched.
+- `main` and the tag `v1.0.0` force-pushed to `origin`. All commit ids changed once more.
+- The backup `~/prgs/RailwaySimulation/training-backup-before-rewrite.git` still contains the original history, including these data files.
+
+**Open:** GitHub keeps the old commits reachable through the refs of pull requests #3, #6, #7 and #9 (`refs/pull/*/head`), which cannot be deleted by a push. To remove the data from GitHub's servers, GitHub Support must be asked to delete those refs and garbage-collect the repository.
+
+**Files changed:** `LOGBOOK.md` (plus the rewritten history).
