@@ -279,7 +279,7 @@ function findBlocks(df::DataFrame, outfile="")::DataFrame
 
         unique!(D);
 
-        if outfile !== "" 
+        if outfile != "" 
                 @info "\tSaving blocks on file \"$outfile\"";
                 CSV.write(outfile, sort(D,:block));
         end

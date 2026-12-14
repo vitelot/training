@@ -130,3 +130,10 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 - Left as is: the README installation line says `julia --project=.` while the environment is in `environment/`; the stuck check cannot see movement inside one superblock; the `KeyError` branch of `catch_conflict` was not tested.
 
 **Files changed:** `README.md`, `LOGBOOK.md`.
+
+### Issue #8
+
+- Vito asked to check the only open issue, #8 "check the use of operator !==" (2023). One live use, `configuration/configure.jl:282` in `findBlocks`: `outfile !== ""`. It is the identity comparison; it works for a `String` but would always be true for a `SubString`. Replaced by `!=`. Only a parse check was possible: the configuration step needs the ÖBB data and is not covered by the CI.
+- Pushed, issue closed with a comment.
+
+**Files changed:** `configuration/configure.jl`, `LOGBOOK.md`.
