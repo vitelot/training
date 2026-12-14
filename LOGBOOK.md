@@ -173,3 +173,8 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 **Open:** GitHub keeps the old commits reachable through the refs of pull requests #3, #6, #7 and #9 (`refs/pull/*/head`), which cannot be deleted by a push. To remove the data from GitHub's servers, GitHub Support must be asked to delete those refs and garbage-collect the repository.
 
 **Files changed:** `LOGBOOK.md` (plus the rewritten history).
+
+### Tag v1.0.0 moved
+
+- The CI run on `2814f26` passed on all four combinations (Julia lts and 1, ubuntu-latest and macOS-latest). As Vito had asked, the annotated tag `v1.0.0` was moved to that commit and force-pushed. It now includes the `print_infra` / `--catch_conflict` fix, the new CI workflow, the maintenance note in the README and the fix of issue #8.
+- An earlier run had been marked as failed only because GitHub never assigned a macOS runner to one job ("The job was not acquired by Runner of type hosted"); the other three jobs had passed.
