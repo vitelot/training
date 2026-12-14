@@ -32,3 +32,10 @@
 **Open questions:** update the environment for Julia 1.13; fix `netStatus` to include superblocks.
 
 **Files changed:** `simulation/blocks.jl`, `LOGBOOK.md`.
+
+### Merge result
+
+- `restyling` merged into `main` with a merge commit (no fast-forward), not pushed. Only conflict: `README.md`; the `restyling` version was taken and the step `git checkout restyling` removed from the installation instructions.
+- CI test repeated on the merged `main` with Julia 1.10: pass, total delay 560.
+- The merged `.gitignore` no longer ignores `*.csv`, so three old result files (2023) in `postprocessing/` and `preprocessing/` showed up as untracked. They were added to the local `.git/info/exclude`, not committed and not deleted.
+- Left over in the `main` folder, ignored by git: `data/`, `old-README.md`, `scripts/old/`.
