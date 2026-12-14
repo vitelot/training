@@ -81,3 +81,7 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 ### Version 1.0.0
 
 - Vito decided to set the program version to 1.0.0 (was 0.5.0): `ProgramVersion` in `simulation/extern.jl`, the `Version` line of `tests/data_test/par_test.ini` and `par_test_default.ini`, and of the local, git-ignored `running/simdata/par.ini` (the program exits when the ini version differs). CI test and single run pass. The old ini files in `simulation/data/` (0.4.2, git-ignored leftovers) were not touched.
+
+### Tag v1.0.0
+
+- Vito asked to tag the release: annotated tag `v1.0.0` on `main`, pushed to `origin` together with `main`. First tag of the repository.
