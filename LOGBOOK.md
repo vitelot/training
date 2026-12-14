@@ -60,3 +60,8 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 ### Manifest files
 
 - `preprocessing/Manifest.toml` was the only Manifest still tracked; removed from the repository (`git rm --cached`, file kept on disk) and `.gitignore` now ignores `Manifest*.toml`.
+
+### Julia 1.13
+
+- Julia 1.13.5 re-resolved the (git-ignored) `environment/Manifest.toml` (CSV 1.3.0, DataFrames 1.8.3, manifest format 2.1). CI test (total delay 560), `running/r` single run and `--multi_simulation -j` (2 runs, delay 220 each) all work with 1.13. The old 1.10 manifest was overwritten; the CI (Julia 1.10.5) resolves its own with `Pkg.instantiate()`.
+- The symlinks in `running/simdata/*.csv` (to `utilities/create_timetable/`) were committed with absolute paths into the removed `restyling` folder; Vito had already repointed them to `main`. They are now relative (`../../utilities/create_timetable/...`) so they work in any clone; `trains.csv` link added.
