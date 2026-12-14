@@ -107,3 +107,18 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 - CI test 560, single run 0, `--multi_simulation -j` 220 + 220 unchanged.
 
 **Files changed:** `simulation/blocks.jl`, `simulation/simulation.jl`, `simulation/main.jl`, `simulation/parser.jl`, `running/rhelp.txt`, `LOGBOOK.md`.
+
+### CI workflow
+
+**Asked:** the GitHub workflow fails; write a working one with a correct Julia version.
+
+**Cause:** the workflow pinned Julia 1.10.5, which no longer starts on the current `ubuntu-latest` runner (`libopenlibm.so: cannot enable executable stack`). The failure was in the setup step, before any project code ran.
+
+**Done:** `.github/workflows/simulation_test.yml` rewritten.
+- Julia `lts` and `1` (latest stable) instead of the pinned 1.10.5, on `ubuntu-latest` and `macOS-latest`.
+- Actions updated: `actions/checkout@v7`, `julia-actions/setup-julia@v3`, `julia-actions/cache@v3` (latest releases, checked with `gh api`).
+- Steps: instantiate, test simulation + `tests/simulation_test.jl` (as before), then the default example from `running/` (first call creates `par.ini`, second runs and must give delay 0) and `--multi_simulation -j` (delay folder set in `par.ini` with sed, must give 220 twice).
+- The commented-out old steps were removed.
+- The steps were run by hand on a fresh clone with Julia 1.13.5 and pass. Not yet pushed, so not yet verified on GitHub.
+
+**Files changed:** `.github/workflows/simulation_test.yml`, `LOGBOOK.md`.

@@ -1,93 +1,59 @@
 name: CI
 
-on: [push,pull_request]
+on: [push, pull_request]
+
+# bash with pipefail, so that a failing simulation piped into tee fails the step
+defaults:
+  run:
+    shell: bash
 
 jobs:
   test:
+    name: Julia ${{ matrix.julia-version }} - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        julia-version: ['1.10.5']
-        julia-arch: [x86] #[x64, x86]
-        os: [ubuntu-latest, macOS-latest] #[ubuntu-latest, macOS-latest]
-        # exclude:
-        #   - os: macOS-latest
-        #     julia-arch: x86
+        # 'lts' is the latest long-term-support release, '1' the latest stable release
+        julia-version: ['lts', '1']
+        os: [ubuntu-latest, macOS-latest]
 
     steps:
-
-      - run: echo "🎉 This job was automatically triggered by a ${{ github.event_name }} event."
-      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-      - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
-
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
-      - name: Setup Julia env
-        uses: julia-actions/setup-julia@latest
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.julia-version }}
-          # arch: ${{ matrix.julia-arch }}
 
-      - name: List files in the repository
+      - name: Cache Julia packages
+        uses: julia-actions/cache@v3
+
+      - name: Install dependencies
+        run: julia --project=environment -e 'using Pkg; Pkg.instantiate()'
+
+      # paths in tests/data_test/par_test.ini are relative to the repository root
+      - name: Run the test simulation
+        run: julia --project=environment simulation/main.jl -i tests/data_test/par_test.ini -o tests > tests/out
+
+      - name: Check the result of the test simulation
+        run: julia --project=environment tests/simulation_test.jl
+
+      # the first call only creates the default running/simdata/par.ini and stops
+      - name: Create the default parameter file
+        working-directory: running
+        run: ./r
+
+      - name: Run the default example
+        working-directory: running
         run: |
-          ls ${{ github.workspace }}
+          ./r | tee out_single.txt
+          grep -q "Total delay at the end of simulation is 0" out_single.txt
 
-    #  - uses: julia-actions/julia-buildpkg@latest
-
-      - name: install dependencies
-        run: julia --project=environment -e 'using Pkg;Pkg.instantiate()'
-        #uses: julia-actions/julia-buildpkg@v1
-
-      # - uses: julia-actions/julia-runtest@latest
-
-###############################################
-#SIMULATIONS
-##############################################
-
-      - name: Running dummy simulation and putting into scripts/out file
+      - name: Run the default example with injected delays, multiple simulations
+        working-directory: running
         run: |
-            julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl -i ${{ github.workspace }}/tests/data_test/par_test.ini -o ${{ github.workspace }}/tests > ${{ github.workspace }}/tests/out
-
-      # - name: Running dummy simulation with the flag for using time macro
-      #   run: |
-      #       julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl -i ${{ github.workspace }}/tests/data_test/par_test0.ini --speed_test
-
-      # - name: Running dummy simulation for creating and covering ini file
-      #   run: |
-      #       julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl -i ${{ github.workspace }}/tests/data_test/par_test0.ini
-
-      # - name: Running dummy for single sim, with delay, and not simulating
-      #   run: |
-      #       julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl --inject_delays -i ${{ github.workspace }}/tests/data_test/par_test2.ini
-
-      # - name: Running dummy MULTIPLE simulation
-      #   run: |
-      #       julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl --multi_simulation --inject_delays -i ${{ github.workspace }}/tests/data_test/par_test1.ini
-
-      # - name: Running dummy MULTIPLE simulation without injecting delays :/
-      #   run: |
-      #       julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl --multi_simulation -i ${{ github.workspace }}/tests/data_test/par_test1.ini
-
-
-#############################################
-#TESTS
-#############################################
-
-      - name: Running TEST over the simulation
-        run: |
-            julia --project=environment --code-coverage=user ${{ github.workspace }}/tests/simulation_test.jl
-
-      # - name: send results to codecov.io, watching at simulation folder
-      #   run: julia --project=environment -e 'using Pkg; using Coverage; Codecov.submit(process_folder("simulation"))'
-
-      # - name: julia-actions/julia-processcoverage@v1
-      #   uses: julia-actions/julia-processcoverage@v1
-      #   with:
-      #     directories: simulation
-      #
-      # - name: codecov actions
-      #   uses: codecov/codecov-action@v2
-      #   with:
-      #     file: lcov.info
-      #     token: ${{ secrets.CODECOV_TOKEN }}
+          sed -i.bak 's|^imposed_delay_repo_path *None|imposed_delay_repo_path ../running/simdata/delays/|' simdata/par.ini
+          ./r --multi_simulation -j | tee out_multi.txt
+          test "$(grep -c "Total delay at the end of simulation is 220" out_multi.txt)" -eq 2
