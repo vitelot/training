@@ -292,6 +292,11 @@ function resetDynblock(RN::Network)
     for s in values(RN.stations)
         s.train = Dict(1=>Set{String}(), 2=>Set{String}(), 0=>Set{String}());
     end
+    # superblocks keep their own occupancy state, shared by all their blocks and stations
+    for sb in values(RN.superblocks)
+        sb.isempty = true;
+        sb.trainid = "";
+    end
 
 end
 

@@ -13,3 +13,22 @@
 **Open questions:** apply the fixes? Test on `running/simdata` with a stuck simulation followed by a normal one.
 
 **Files changed:** `LOGBOOK.md` (new); `repomix-output.xml.gz` (pre-existing, untracked) committed with it.
+
+### Later the same day: fix, tests, merge
+
+**Asked:** apply the superblock reset fix, test the simulation, merge `restyling` into `main`.
+
+**Done:**
+- `resetDynblock` (`simulation/blocks.jl`) now also frees every `SuperBlock` (`isempty = true`, `trainid = ""`).
+- Tests, all with Julia 1.10.14 (`julia +1.10 --project=environment`):
+  - CI test (`tests/data_test/par_test.ini` + `tests/simulation_test.jl`): pass, total delay 560.
+  - Default single run on `running/simdata`: 9 trains end, total delay 0.
+  - `--multi_simulation -j` with the two delay files: both runs end, total delay 220 each.
+  - Targeted regression (script kept outside the repo): superblocks 88 and 99 left occupied by a ghost train, as a stuck run leaves them. With the old reset the next simulation gets stuck; with the new reset it ends with delay 0.
+- Julia 1.13.5 (current default) cannot precompile CSV 0.10.15 from the old local `Manifest.toml` (`memhash_seed` not defined in `Base`). The manifest is git-ignored; it was left untouched and the tests were run on 1.10, the version the CI uses.
+
+**Decisions:** Vito decided to apply the fix and merge `restyling` into `main`. Only the reset was fixed; `netStatus`, `print_infra` and the silent `-c` flag are left as they are.
+
+**Open questions:** update the environment for Julia 1.13; fix `netStatus` to include superblocks.
+
+**Files changed:** `simulation/blocks.jl`, `LOGBOOK.md`.
