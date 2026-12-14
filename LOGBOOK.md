@@ -39,3 +39,8 @@
 - CI test repeated on the merged `main` with Julia 1.10: pass, total delay 560.
 - The merged `.gitignore` no longer ignores `*.csv`, so three old result files (2023) in `postprocessing/` and `preprocessing/` showed up as untracked. They were added to the local `.git/info/exclude`, not committed and not deleted.
 - Left over in the `main` folder, ignored by git: `data/`, `old-README.md`, `scripts/old/`.
+
+### Single folder
+
+- Vito no longer needs two folders: the `restyling` worktree was removed (`git worktree remove`), only `RailwaySimulation/main` is left. Before removing it, the ignored files `running/simdata/par.ini` and `utilities/create_timetable/Test railway.pdf` were copied into `main`; the other ignored files (old `Manifest.toml`, `running/results/`, `tests/out`, `.vscode/`) were discarded.
+- The local branch `restyling` is kept (already merged into `main`; also on `origin`).
