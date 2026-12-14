@@ -41,27 +41,32 @@ end
 
 function initBlocks(df::DataFrame, RN::Network)::Nothing
 
+    # print_flow              = Opt["print_flow"];
+
+    # superblocks have to be assigned in the configuration phase
+
     for r in eachrow(df)
 
-        # r is a row of the block df containing: block,line,length,direction,tracks,ismono
+        # r is a row of the block df containing: block,line,length,direction,tracks,superblock
         # now a block is determined by its line too
         name = string(r.block, "-", r.line); 
         
         sblockid = r.superblock;
-        
+       
+        # i'm afraid we need to set superblocks by hand in the configuration setup
+
         get!(RN.superblocks, sblockid, SuperBlock(sblockid));
         
         # the number of tracks is always 1 since we specify the line number; 
         # unless ricalculated with try and catch;
         # only in stations we may have many tracks;
-        # one track may be used both ways if ismono==true
+        # one track may be used both ways if it belongs to a superblock
         
         b = Block(
             name,
             string(r.line),
             r.length,
             r.direction,
-            r.ismono,
             r.tracks,
             0,
             Set{String}(),
@@ -161,6 +166,18 @@ function decreaseBlockOccupancy!(train::Train, blk::Block, direction::Int)::Noth
     return;
 end
 
+"""
+    increaseBlockOccupancy!(train::Train, station::Station, direction::String)
+
+Increases the occupancy of a station track when a train moves into it.
+
+- Updates the station track's occupancy status and assigns the train to it.
+
+# Arguments
+- `train::Train`: The train moving into the block.
+- `station::Station`: The station being occupied.
+- `direction::String`: The direction of the train.
+"""
 function increaseBlockOccupancy!(train::Train, station::Station, direction::Int)::Nothing
     if station.sblock.id > 0 # this station is part of a one track superblock
         station.sblock.isempty = false;
@@ -184,6 +201,19 @@ function increaseBlockOccupancy!(train::Train, station::Station, direction::Int)
 
 end
 
+"""
+    increaseBlockOccupancy!(train::Train, block::Block, direction::String)
+
+Increases the occupancy of a block when a train moves into it.
+
+- Updates the block's occupancy status and assigns the train to it.
+
+# Arguments
+- `train::Train`: The train moving into the block.
+- `block::Block`: The block being occupied.
+- `direction::Int`: The direction of the train.
+
+"""
 function increaseBlockOccupancy!(train::Train, blk::Block, direction::Int)::Nothing
     # COMMON_DIRECTION = 0;
 
@@ -207,7 +237,7 @@ function print_infra(RN::Network, out_block_file_name::String, out_station_file_
     
     open(out_block_file_name, "w") do OUT
 
-        println(OUT, "block,line,length,direction,tracks,ismono");
+        println(OUT, "block,line,length,direction,tracks,superblock");
 
         for blockName in sort(collect(keys(RN.blocks)))
 
@@ -222,9 +252,9 @@ function print_infra(RN::Network, out_block_file_name::String, out_station_file_
             dir = blk.direction;
             length = blk.length;
             ntracks = blk.tracks;
-            ismono = blk.ismono;
+            sblock = blk.sblock.id;
 
-            println(OUT, "$blk,$line,$length,$dir,$ntracks,$ismono");
+            println(OUT, "$blk,$line,$length,$dir,$ntracks,$sblock");
 
         end
     end
@@ -262,10 +292,38 @@ function resetDynblock(RN::Network)
     for s in values(RN.stations)
         s.train = Dict(1=>Set{String}(), 2=>Set{String}(), 0=>Set{String}());
     end
+    # superblocks keep their own occupancy state, shared by all their blocks and stations
+    for sb in values(RN.superblocks)
+        sb.isempty = true;
+        sb.trainid = "";
+    end
 
 end
 
-function catch_conflict(RN,FL,parsed_args)
+function isStation(bst_name::AbstractString)
+    a = split(bst_name, "-");
+    return a[1] == a[2];
+end
+
+"""
+    catch_conflict(RN, FL::Fleet, parsed_args)
+
+Detect and resolve conflicts arising from insufficient block capacity in the railway network simulation.
+
+# Arguments
+- `RN`: Railway network configuration or structure.
+- `FL::Fleet`: The fleet of trains participating in the simulation.
+- `parsed_args`: Parsed arguments containing configuration options.
+
+# Description
+The `catch_conflict` function runs the `one_sim(RN, FL)` simulation to identify blocks where conflicts occur, such as multiple trains occupying the same block. If a conflict arises:
+- A `KeyError` is triggered, indicating a missing or insufficiently defined block.
+- If the block is identified as a station, the user is warned to update the station data in `../configuration/data/extra-stations.csv`.
+- For generic blocks, a warning prompts the user to update the block definitions in `../simulation/data/blocks.csv` to increase track capacity or define missing blocks.
+
+The function continues running the simulation iteratively until no more conflicts are detected, allowing the railway network to adapt dynamically by updating block capacities as needed.
+"""
+function catch_conflict(RN::Network, FL::Fleet,parsed_args)
 
     timetable_file = Opt["timetable_file"];
 
@@ -334,11 +392,7 @@ function catch_conflict(RN,FL,parsed_args)
         out_station_file_name = "../simulation/data/stations_catch.csv";
     end
     print_infra(RN, out_block_file_name, out_station_file_name);
-
+    
 end
 
 
-function isStation(bst_name::AbstractString)
-     a = split(bst_name, "-");
-     return a[1] == a[2];
-end

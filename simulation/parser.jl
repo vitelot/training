@@ -12,12 +12,12 @@ function parse_commandline()
         "--ini", "-i"
             help = "path for the .ini file"
             arg_type = String
-            default = "../simulation/data/par.ini"
+            default = "../running/simdata/par.ini"
 
         "--output_path", "-o"
             help = "Folder where the generated timetables are to be stored"
             arg_type = String
-            default = "../simulation/data"
+            default = "../running/results"
 
         "--timetable_file", "-t"
             help = "override the path to the timetable file"
@@ -43,14 +43,11 @@ function parse_commandline()
             action = :store_true
 
         "--catch_conflict"
-            help = "a flag for running routines for checking the structure of the railway"
+            help = "a flag for running routines for checking the structure of the railway. It is currently disabled."
             action = :store_true
 
-        "--inject_delays"
-            help = "The program searches for delays to inject in the simulation.
-                    The corresponding files with the lists of trians to delay must be placed
-                    in the folder specified in par.ini under imposed_delay_repo_path, which usually
-                    is the /data/delays/ folder;
+        "--inject_delays", "-j"
+            help = "The program searches for delays to inject in the simulation. The corresponding files with the lists of trains to delay must be placed in the folder specified in par.ini under imposed_delay_repo_path, which usually is the /data/delays/ folder;
                     If the --multi_simulation flag is not specified, the first ordered delay file is used."
             action = :store_true
 

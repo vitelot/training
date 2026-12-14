@@ -7,7 +7,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        julia-version: ['1.8.5']
+        julia-version: ['1.10.5']
         julia-arch: [x86] #[x64, x86]
         os: [ubuntu-latest, macOS-latest] #[ubuntu-latest, macOS-latest]
         # exclude:
@@ -47,7 +47,7 @@ jobs:
 
       - name: Running dummy simulation and putting into scripts/out file
         run: |
-            julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl -i ${{ github.workspace }}/tests/data_test/par_test.ini > ${{ github.workspace }}/tests/out
+            julia --project=environment --code-coverage=user ${{ github.workspace }}/simulation/main.jl -i ${{ github.workspace }}/tests/data_test/par_test.ini -o ${{ github.workspace }}/tests > ${{ github.workspace }}/tests/out
 
       # - name: Running dummy simulation with the flag for using time macro
       #   run: |
@@ -78,8 +78,8 @@ jobs:
         run: |
             julia --project=environment --code-coverage=user ${{ github.workspace }}/tests/simulation_test.jl
 
-      - name: send results to codecov.io, watching at simulation folder
-        run: julia --project=environment -e 'using Pkg; using Coverage; Codecov.submit(process_folder("simulation"))'
+      # - name: send results to codecov.io, watching at simulation folder
+      #   run: julia --project=environment -e 'using Pkg; using Coverage; Codecov.submit(process_folder("simulation"))'
 
       # - name: julia-actions/julia-processcoverage@v1
       #   uses: julia-actions/julia-processcoverage@v1

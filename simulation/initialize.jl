@@ -47,18 +47,28 @@ function loadInfrastructure()::Network
     RN.stations[""] = Station();
     RN.superblocks[0] = SuperBlock(0);
 
-    Opt["print_flow"] && println("Infrastructure loaded")
+    Opt["print_flow"] && @info("\tInfrastructure loaded ($(RN.nb) blocks and $(RN.ns) stations)")
     RN
 end
 
-"""takes the timetable.csv file and loads the Fleet """
+"""
+    loadFleet()::Fleet
+
+Loads the train fleet and schedules from the `timetable.csv` file.
+
+- Reads train schedules (including rotations if provided).
+- Initializes each train's dynamic state and delay dictionary.
+
+# Returns
+- `Fleet` object containing train information and schedules.
+"""
 function loadFleet()::Fleet
 
     file::String          = Opt["timetable_file"];
     rotation_file::String = Opt["rotation_file"];
     print_flow::Bool      = Opt["print_flow"];
 
-    print_flow && println("Loading fleet information")
+    print_flow && @info("\tLoading fleet information")
 
     FL = Fleet(0,Dict{String, Train}())
     df = DataFrame(CSV.File(file, comment="#"))
@@ -70,16 +80,12 @@ function loadFleet()::Fleet
     Rot = Dict{String,String}();
     if isfile(rotation_file)
         Rot = Dict(CSV.File(rotation_file, comment="#"));
-        print_flow && @info("Rotations loaded.");
+        print_flow && @info("\tRotations loaded");
     end
 
     # build the schedule for every train
     for r in eachrow(df)
         (train, bts, kind, direction, line, _distance, duetime) = r[:];
-
-        #restore original name from poppers since the direction is associated with the plain name
-        unpopped  = replace(train, r"_pop_.*" => "");
-        # direction = get(train2dir, unpopped, 0);
 
         str = Transit(
                 train,
@@ -93,7 +99,7 @@ function loadFleet()::Fleet
         if !haskey(Trains, train)
             Trains[train] = Train(
                                 train,
-                                get(Rot, unpopped, ""),
+                                get(Rot, train, ""),
                                 Transit[],
                                 DynTrain(0,"",""),
                                 Dict{String,Int}()
@@ -112,7 +118,7 @@ function loadFleet()::Fleet
         issorted(Schedule) || sort!(Schedule);
     end
 
-    print_flow && println("Fleet loaded ($(FL.n) trains)")
+    print_flow && @info("\tFleet loaded ($(FL.n) trains)")
 
     return FL;
 end
@@ -128,9 +134,16 @@ end
 # end
 
 """
-Takes all the delay files in the data/delays/ directory
-and loads it in a vector of dataframes;
-each df defines a different simulation to be done
+    loadDelays()::Vector{DataFrame}
+
+Loads delay files from the `data/delays/` directory.
+
+- Reads multiple delay files, each defining a delay scenario.
+- Supports multi-scenario simulation.
+
+# Returns
+- A vector of DataFrames, where each DataFrame contains delay data.
+
 """
 function loadDelays()::Vector{DataFrame}
 
@@ -161,7 +174,7 @@ function loadDelays()::Vector{DataFrame}
         push!(delays_array, delaydf);
     end
 
-    Opt["print_flow"] && println("Delays loaded. The number of delay scenarios is: ",length(delays_array));
+    Opt["print_flow"] && @info("\tDelays loaded. The number of delay scenarios is: $(length(delays_array))");
 
     return delays_array;
 end
@@ -188,6 +201,16 @@ function resetDelays(FL::Fleet, df::DataFrame)
 
 end
 
+"""
+    resetDelays(FL::Fleet)
+
+Resets all delays for the train fleet to zero.
+
+- Clears the `delay` dictionary for each train in the fleet.
+
+# Arguments
+- `FL::Fleet`: The fleet object containing train delay data.
+"""
 function resetDelays(FL::Fleet)
     print_imposed_delay = Opt["print_imposed_delay"];
 
@@ -199,7 +222,18 @@ function resetDelays(FL::Fleet)
 
 end
 
-"""imposes the delays for the actual simulation """
+"""
+    imposeDelays(FL::Fleet, df::DataFrame)::Nothing
+
+Imposes delays on the train fleet using a DataFrame of delay values.
+
+- Delays are applied to specific trains and blocks/stations as specified.
+- Resets previous delays before applying new ones.
+
+# Arguments
+- `FL::Fleet`: The current fleet object.
+- `df::DataFrame`: A DataFrame with `train`, `block`, and `delay` columns.
+"""
 function imposeDelays(FL::Fleet, df::DataFrame)::Nothing
 
     BLACKLIST = [""]; #["SB_29229"];
@@ -227,7 +261,11 @@ function imposeDelays(FL::Fleet, df::DataFrame)::Nothing
         FL.train[train].delay[block] = delay;
 
         if print_imposed_delay
-            println("Imposed $delay to train $train, at block $block.")
+            if occursin("-", block)
+                println("Imposed $delay to train $train, at block $block.")
+            else
+                println("Imposed $delay to train $train, at station $block.")
+            end
         end
     end
 
@@ -236,13 +274,24 @@ function imposeDelays(FL::Fleet, df::DataFrame)::Nothing
 end
 
 """
-Initializes the Event dict, having times as keys and the first train event in that time as values
+    initEvent(FL::Fleet)::Dict{Int, Vector{Transit}}
+
+Initializes the event dictionary for the simulation.
+
+- The event dictionary maps event times to a list of train transits scheduled at those times.
+- Extracts the first transit event from each train's schedule.
+
+# Arguments
+- `FL::Fleet`: The fleet object containing train schedules.
+
+# Returns
+- A dictionary `Dict{Int, Vector{Transit}}` mapping times to train events.
 """
 function initEvent(FL::Fleet)::Dict{Int,Vector{Transit}}
 
     E = Dict{Int,Vector{Transit}}()
 
-    Opt["print_flow"] && println("Initializing the event table")
+    Opt["print_flow"] && @info("\tInitializing the event table")
 
     for trainid in keys(FL.train)
 
