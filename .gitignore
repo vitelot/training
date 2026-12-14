@@ -23,5 +23,5 @@ old_scripts/
 .vscode/
 results/
 
-Manifest.toml
+Manifest*.toml
 old*

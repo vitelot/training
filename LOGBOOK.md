@@ -56,3 +56,7 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 - rerouting: 945faa102f935ddd2786cb32d75c932b250dff0c (0 commits not in main)
 - restyling: 9a2c695f7434bb8c0b5cd56f751750dfb96a24e0 (0 commits not in main)
 - trycatch: 1aab0b2f4e86b6abfcf27a2b50f547da76246cf2 (7 commits not in main)
+
+### Manifest files
+
+- `preprocessing/Manifest.toml` was the only Manifest still tracked; removed from the repository (`git rm --cached`, file kept on disk) and `.gitignore` now ignores `Manifest*.toml`.
