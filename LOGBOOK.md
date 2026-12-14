@@ -44,3 +44,15 @@
 
 - Vito no longer needs two folders: the `restyling` worktree was removed (`git worktree remove`), only `RailwaySimulation/main` is left. Before removing it, the ignored files `running/simdata/par.ini` and `utilities/create_timetable/Test railway.pdf` were copied into `main`; the other ignored files (old `Manifest.toml`, `running/results/`, `tests/out`, `.vscode/`) were discarded.
 - The local branch `restyling` is kept (already merged into `main`; also on `origin`).
+
+### Branch cleanup (pushed main to origin, then deleted all other branches, local and remote)
+
+Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects stay in the local repo until garbage collected; GitHub may keep them for a while). Branches marked "merged" had no commits outside `main`.
+
+- GUI: 4406992bb94b25edc82d470293df85ef2eaf4948 (1 commits not in main)
+- Version_0.3.4: 636463389ed29d02164c608f234fb898088e66ef (6 commits not in main)
+- allAustria: 04925b5be409edeed5c4256879abb7749b85b0f4 (0 commits not in main)
+- cascade: 564119a3efad43f9135d29becd7a700bf6095b3b (4 commits not in main)
+- rerouting: 945faa102f935ddd2786cb32d75c932b250dff0c (0 commits not in main)
+- restyling: 9a2c695f7434bb8c0b5cd56f751750dfb96a24e0 (0 commits not in main)
+- trycatch: 1aab0b2f4e86b6abfcf27a2b50f547da76246cf2 (7 commits not in main)
