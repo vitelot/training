@@ -137,3 +137,21 @@ Tips of the deleted branches, to recover with `git branch <name> <sha>` (objects
 - Pushed, issue closed with a comment.
 
 **Files changed:** `configuration/configure.jl`, `LOGBOOK.md`.
+
+### History rewritten
+
+**Asked:** an old commit by a collaborator added a huge number of lines by mistake; clean it up.
+
+**Found:** commit `c7d9109` (2021-12-08, "added return bool to sim.jl for stuck simulations") added 1,916,429 lines, almost all in two Jupyter notebooks saved with their outputs: `preprocessing/train_starts.ipynb` and `preprocessing/.ipynb_checkpoints/train_starts-checkpoint.ipynb` (24 MB each). Both were deleted on 2022-01-04 and lived on only in the history.
+
+**Decision:** Vito decided to rewrite the history and force-push.
+
+**Done:**
+- Full copy of the repository before the rewrite: `~/prgs/RailwaySimulation/training-backup-before-rewrite.git` (outside the repo). It also holds the tips of the branches deleted earlier today.
+- `git filter-branch --index-filter 'git rm -r --cached --ignore-unmatch ...' --prune-empty --tag-name-filter cat -- main --tags`: the two paths removed from every commit; the four commits that only deleted them became empty and were dropped (644 -> 640 commits).
+- Checks: the tree of the new `main` is identical to the old one; no `.ipynb` left in the history; the commit above is now `cf2ca81` with 905 added lines.
+- `main` and the tag `v1.0.0` force-pushed to `origin`.
+
+**Consequence:** every commit id from December 2021 on has changed. All commit ids quoted earlier in this logbook, in the comment of issue #8 and in old pull requests refer to the old history (still readable in the backup copy). Existing clones must be cloned again.
+
+**Files changed:** `LOGBOOK.md` (plus the rewritten history).
