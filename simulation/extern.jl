@@ -14,7 +14,7 @@ import Base.show;
 
 ###################################
 ###       Global variables      ###
-ProgramVersion = v"0.5.0";
+ProgramVersion = v"1.0.0";
 Opt = Dict{String,Any}(); # options read from par.ini
 ###################################
 
